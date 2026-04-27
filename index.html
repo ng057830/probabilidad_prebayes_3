@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador Didáctico: Rifa de 5 Cifras</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>🎟️ Simulador Didáctico: Rifa de 5 Cifras</h1>
+      <div class="toggle-wrapper">
+        <button class="toggle-btn active" onclick="switchTab('sim')">Simulador Interactivo</button>
+        <button class="toggle-btn" onclick="switchTab('theory')">Explicación Matemática</button>
+      </div>
+    </header>
+
+    <div id="view-sim" class="view active">
+      
+      <div class="action-panel" id="main-panel">
+        <div class="panel-group">
+          <select id="amount">
+            <option value="1">Generar 1 boleto (Lento)</option>
+            <option value="10">Generar 10 boletos</option>
+            <option value="50">Generar 50 boletos</option>
+            <option value="100">Generar 100 boletos</option>
+            <option value="1000">Generar 1000 boletos (Instantáneo)</option>
+          </select>
+          <button class="btn btn-main" id="btn-run">▶ Extraer Boleto</button>
+        </div>
+        <button class="btn btn-clear" id="btn-reset">Limpiar Resultados</button>
+      </div>
+
+      <div class="info-banner" id="banner-info">
+        ℹ️ MODO ACTUAL: El número de la rifa tiene 5 cifras (0-9) y permite repeticiones. Espacio Muestral (Ω) = 100,000 resultados posibles.
+      </div>
+
+      <div class="stage">
+        <div class="stage-label" id="stage-text">Número de Rifa Generado</div>
+        <div class="password-display">
+          <div id="d1" class="ficha" style="color: #cbd5e1; border-color: #e2e8f0;">?</div>
+          <div id="d2" class="ficha" style="color: #cbd5e1; border-color: #e2e8f0;">?</div>
+          <div id="d3" class="ficha" style="color: #cbd5e1; border-color: #e2e8f0;">?</div>
+          <div id="d4" class="ficha" style="color: #cbd5e1; border-color: #e2e8f0;">?</div>
+          <div id="d5" class="ficha" style="color: #cbd5e1; border-color: #e2e8f0;">?</div>
+        </div>
+      </div>
+
+      <div class="results-grid">
+        <div class="card c-blue" id="card-A">
+          <h3>🔵 Suceso A</h3>
+          <div class="desc">"El número premiado empieza por el dígito 7"</div>
+          
+          <div class="stats-container">
+            <div class="stats-row"><span>Probabilidad Teórica</span> <span style="color:#64748b">10%</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="background:#cbd5e1; width:10%"></div></div>
+            
+            <div class="stats-row"><span style="color:var(--primary)">Probabilidad Experimental</span> <span id="pct-A">0.00%</span></div>
+            <div class="bar-bg"><div class="bar-fill fill-blue" id="bar-A"></div></div>
+            
+            <div class="counter-row">
+              <span style="color:var(--text-muted); font-size:0.9rem;">Casos Favorables:</span> 
+              <span style="color:var(--primary);"><span id="count-A">0</span> / <span class="total-ref">0</span></span>
+            </div>
+          </div>
+          <div class="token-pool" id="pool-A"></div>
+        </div>
+
+        <div class="card c-green" id="card-B">
+          <h3>🟢 Suceso B</h3>
+          <div class="desc">"El número empieza por 7 y termina en cifra par"</div>
+          
+          <div class="stats-container">
+            <div class="stats-row"><span>Probabilidad Teórica</span> <span style="color:#64748b">5%</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="background:#cbd5e1; width:5%"></div></div>
+            
+            <div class="stats-row"><span style="color:var(--success)">Probabilidad Experimental</span> <span id="pct-B">0.00%</span></div>
+            <div class="bar-bg"><div class="bar-fill fill-green" id="bar-B"></div></div>
+            
+            <div class="counter-row">
+              <span style="color:var(--text-muted); font-size:0.9rem;">Casos Favorables:</span> 
+              <span style="color:var(--success);"><span id="count-B">0</span> / <span class="total-ref">0</span></span>
+            </div>
+          </div>
+          <div class="token-pool" id="pool-B"></div>
+        </div>
+
+        <div class="card c-warning" id="card-C">
+          <h3>🟠 Suceso C</h3>
+          <div class="desc">"El número premiado contiene al menos un 5"</div>
+          
+          <div class="stats-container">
+            <div class="stats-row"><span>Probabilidad Teórica</span> <span style="color:#64748b">40.95%</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="background:#cbd5e1; width:40.95%"></div></div>
+            
+            <div class="stats-row"><span style="color:var(--warning)">Probabilidad Experimental</span> <span id="pct-C">0.00%</span></div>
+            <div class="bar-bg"><div class="bar-fill fill-warning" id="bar-C"></div></div>
+            
+            <div class="counter-row">
+              <span style="color:var(--text-muted); font-size:0.9rem;">Casos Favorables:</span> 
+              <span style="color:var(--warning);"><span id="count-C">0</span> / <span class="total-ref">0</span></span>
+            </div>
+          </div>
+          <div class="token-pool" id="pool-C"></div>
+        </div>
+      </div>
+      
+      <div class="total-counter">Total de Simulaciones Realizadas: <span id="total-count">0</span></div>
+    </div>
+
+    <div id="view-theory" class="view">
+      <div class="theory-box">
+        <h2>📚 Análisis Matemático del Ejercicio</h2>
+        
+        <h3>a) Espacio Muestral (Ω)</h3>
+        <p>El experimento consiste en elegir un número de 5 cifras, donde cada cifra pertenece al conjunto discreto <span class="math">{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}</span>. Como se permiten repeticiones, aplicamos el principio multiplicativo de la combinatoria:</p>
+        <ul>
+          <li>Existen 10 opciones para la 1ª cifra.</li>
+          <li>Existen 10 opciones para la 2ª cifra... y así sucesivamente.</li>
+        </ul>
+        <p><span class="math">Ω = 10 × 10 × 10 × 10 × 10 = 10^5 = 100,000</span> resultados posibles equiprobables.</p>
+
+        <h3>b) Suceso A: "Empieza por 7"</h3>
+        <p>Fijamos la primera cifra (solo hay 1 opción: el 7). Las 4 cifras restantes pueden ser cualquiera (10 opciones cada una).</p>
+        <ul>
+          <li><strong>Casos Favorables:</strong> <span class="math">1 × 10 × 10 × 10 × 10 = 10^4 = 10,000</span></li>
+          <li><strong>Probabilidad:</strong> <span class="math">P(A) = 10,000 / 100,000 = 1/10 = 0.10 (10%)</span></li>
+        </ul>
+
+        <h3>c) Suceso B: "Empieza por 7 y termina en cifra par"</h3>
+        <p>Fijamos la primera cifra (1 opción: el 7). Fijamos la última cifra para que sea par <span class="math">{0, 2, 4, 6, 8}</span> (5 opciones). Las 3 cifras centrales pueden ser cualquiera.</p>
+        <ul>
+          <li><strong>Casos Favorables:</strong> <span class="math">1 × 10 × 10 × 10 × 5 = 5,000</span></li>
+          <li><strong>Probabilidad:</strong> <span class="math">P(B) = 5,000 / 100,000 = 1/20 = 0.05 (5%)</span></li>
+        </ul>
+
+        <h3>d) Suceso C: "Contiene al menos un 5"</h3>
+        <p>Para resolver "al menos uno", es más eficiente utilizar la <strong>probabilidad del suceso complementario</strong>: calcular cuántos números NO contienen ningún 5 y restarlo al total.</p>
+        <ul>
+          <li>Si no puede haber ningún 5, nos quedan 9 dígitos posibles para cada una de las 5 posiciones.</li>
+          <li><strong>Números sin ningún 5:</strong> <span class="math">9 × 9 × 9 × 9 × 9 = 9^5 = 59,049</span></li>
+          <li><strong>Casos Favorables (con al menos un 5):</strong> <span class="math">Total - Sin Cincos = 100,000 - 59,049 = 40,951</span></li>
+          <li><strong>Probabilidad:</strong> <span class="math">P(C) = 40,951 / 100,000 = 0.40951 (40.95%)</span></li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

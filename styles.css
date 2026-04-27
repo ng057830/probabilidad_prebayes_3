@@ -1,0 +1,571 @@
+/* ============================================
+   SIMULADOR DIDÁCTICO — RIFA DE 5 CIFRAS
+   Diseño accesible, moderno y sin ruido
+   ============================================ */
+
+/* — Paleta calmada, accesible para dislexia — */
+:root {
+  --bg:             #F5F4F0;       /* crema suave, menos tirante que el blanco puro */
+  --surface:        #FFFFFF;
+  --surface-alt:    #F8F7F4;
+
+  --text:           #1C1B18;       /* casi negro, no negro puro */
+  --text-muted:     #6B6A66;
+  --text-hint:      #9E9D9A;
+
+  /* Colores semánticos — calmados, no saturados */
+  --primary:        #185FA5;       /* azul medio */
+  --primary-light:  #E6F1FB;
+  --primary-mid:    #378ADD;
+
+  --success:        #3B6D11;       /* verde oscuro */
+  --success-light:  #EAF3DE;
+  --success-mid:    #639922;
+
+  --warning:        #854F0B;       /* ámbar oscuro */
+  --warning-light:  #FAEEDA;
+  --warning-mid:    #BA7517;
+
+  /* Bordes y radios */
+  --border:         rgba(28,27,24,0.12);
+  --border-strong:  rgba(28,27,24,0.22);
+  --radius-sm:      8px;
+  --radius-md:      12px;
+  --radius-lg:      16px;
+
+  /* Tipografía — amigable para dislexia */
+  --font: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --lh: 1.75;         /* interlineado generoso */
+  --ls: 0.01em;       /* tracking leve */
+}
+
+/* — Fuente accesible vía Google Fonts — */
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap');
+
+/* — Reset limpio — */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* — Base — */
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1.0625rem;     /* 17px — más legible que 16px */
+  line-height: var(--lh);
+  letter-spacing: var(--ls);
+  padding: 2.5rem 1.25rem;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  max-width: 1020px;
+  margin: 0 auto;
+}
+
+/* ============================================
+   CABECERA Y PESTAÑAS
+   ============================================ */
+
+header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: var(--text);
+  margin-bottom: 1.5rem;
+}
+
+/* — Toggle de pestañas — */
+.toggle-wrapper {
+  display: inline-flex;
+  background: var(--surface);
+  border: 0.5px solid var(--border-strong);
+  padding: 5px;
+  border-radius: 999px;
+  gap: 4px;
+}
+
+.toggle-btn {
+  border: none;
+  background: transparent;
+  padding: 0.6rem 1.5rem;
+  border-radius: 999px;
+  font-family: var(--font);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  letter-spacing: var(--ls);
+}
+
+.toggle-btn.active {
+  background: var(--primary);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.toggle-btn:not(.active):hover {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+/* ============================================
+   VISTAS
+   ============================================ */
+
+.view { display: none; }
+.view.active {
+  display: block;
+  animation: fadeUp 0.35s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================
+   PANEL DE CONTROLES
+   ============================================ */
+
+.action-panel {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  border: 0.5px solid var(--border);
+  border-left: 4px solid var(--primary);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.panel-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* — Select — */
+select {
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 0.5px solid var(--border-strong);
+  font-family: var(--font);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--surface);
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
+  letter-spacing: var(--ls);
+}
+
+select:focus {
+  border-color: var(--primary-mid);
+  box-shadow: 0 0 0 3px rgba(55,138,221,0.15);
+}
+
+/* — Botones — */
+.btn {
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 1.5rem;
+  font-family: var(--font);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s, opacity 0.15s;
+  letter-spacing: var(--ls);
+}
+
+.btn:active { transform: scale(0.97); }
+
+.btn-main {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.btn-main:hover:not(:disabled) {
+  background: #0C447C;
+}
+
+.btn-main:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.btn-clear {
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  border: 0.5px solid var(--border);
+}
+
+.btn-clear:hover {
+  background: #ECEAE4;
+  color: var(--text);
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.55; }
+  50%       { opacity: 0.75; }
+}
+
+/* ============================================
+   BANNER INFORMATIVO
+   ============================================ */
+
+.info-banner {
+  background: var(--primary-light);
+  border-left: 4px solid var(--primary);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.75rem;
+  color: #0C447C;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.5;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* ============================================
+   ESCENARIO — FICHAS NUMÉRICAS
+   ============================================ */
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2rem;
+  padding: 2rem;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  border: 0.5px solid var(--border);
+}
+
+.stage-label {
+  font-size: 0.8125rem;        /* 13px */
+  font-weight: 700;
+  color: var(--text-hint);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 1.5rem;
+}
+
+.password-display {
+  display: flex;
+  gap: 10px;
+}
+
+.ficha {
+  width: 68px;
+  height: 92px;
+  background: var(--surface-alt);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 2.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  position: relative;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+/* Sin pseudo-elemento dashed — elimina el ruido visual */
+.ficha::before { display: none; }
+
+@media (max-width: 520px) {
+  .ficha { width: 52px; height: 72px; font-size: 2rem; }
+  .password-display { gap: 7px; }
+}
+
+/* — Animación de aparición — */
+.anim-pop {
+  animation: popFicha 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+@keyframes popFicha {
+  0%   { transform: scale(0.5); opacity: 0; }
+  100% { transform: scale(1);   opacity: 1; }
+}
+
+/* ============================================
+   CUADRÍCULA DE TARJETAS DE SUCESOS
+   ============================================ */
+
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  border: 0.5px solid var(--border);
+  border-top: 4px solid var(--border-strong);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  transition: background 0.25s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Colores de acento en el borde superior */
+.card.c-blue    { border-top-color: var(--primary-mid); }
+.card.c-green   { border-top-color: var(--success-mid); }
+.card.c-warning { border-top-color: var(--warning-mid); }
+
+/* — Flash de coincidencia — sin escala agresiva — */
+.card.flash-blue    { background: var(--primary-light); }
+.card.flash-green   { background: var(--success-light); }
+.card.flash-warning { background: var(--warning-light); }
+
+.card h3 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.desc {
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+  margin-bottom: 1.25rem;
+  line-height: 1.6;
+  min-height: 2.8rem;
+}
+
+/* ============================================
+   BLOQUE DE ESTADÍSTICAS
+   ============================================ */
+
+.stats-container {
+  background: var(--surface-alt);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.stats-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+  color: var(--text-muted);
+}
+
+/* — Barras de progreso — */
+.bar-bg {
+  background: #E4E2DC;
+  height: 10px;
+  border-radius: 999px;
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 0%;
+}
+
+.fill-blue    { background: var(--primary-mid); }
+.fill-green   { background: var(--success-mid); }
+.fill-warning { background: var(--warning-mid); }
+
+/* — Fila de casos favorables — */
+.counter-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.75rem;
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+/* ============================================
+   HISTORIAL DE FICHAS EN MINIATURA
+   ============================================ */
+
+.token-pool {
+  flex-grow: 1;
+  min-height: 60px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-content: flex-start;
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 0.5px solid var(--border);
+}
+
+.mini-ficha {
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  animation: fadeUp 0.25s ease;
+  letter-spacing: 0.05em;
+}
+
+/* ============================================
+   CONTADOR TOTAL
+   ============================================ */
+
+.total-counter {
+  text-align: center;
+  font-size: 1.0625rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-top: 1.5rem;
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+}
+
+.total-counter span {
+  color: var(--primary);
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-left: 8px;
+}
+
+/* ============================================
+   VISTA DE TEORÍA MATEMÁTICA
+   ============================================ */
+
+.theory-box {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  border: 0.5px solid var(--border);
+  padding: 2rem 2.25rem;
+  font-size: 1.0625rem;
+  line-height: var(--lh);
+}
+
+.theory-box h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 1.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.theory-box h3 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theory-box p {
+  margin-bottom: 0.85rem;
+  color: var(--text-muted);
+  max-width: 72ch;            /* longitud de línea óptima para dislexia */
+}
+
+.theory-box ul {
+  margin-left: 1.25rem;
+  margin-bottom: 1rem;
+  color: var(--text-muted);
+}
+
+.theory-box li {
+  margin-bottom: 0.6rem;
+}
+
+/* — Bloques matemáticos — */
+.math {
+  font-family: 'Courier New', Courier, monospace;
+  background: var(--primary-light);
+  color: #0C447C;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* ============================================
+   RESPONSIVO
+   ============================================ */
+
+@media (max-width: 680px) {
+  body { padding: 1.5rem 1rem; }
+
+  h1 { font-size: 1.375rem; }
+
+  .action-panel {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .panel-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  select, .btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .toggle-btn {
+    padding: 0.55rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .results-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .theory-box {
+    padding: 1.25rem 1rem;
+  }
+
+  .stage { padding: 1.5rem 1rem; }
+}
+
+@media (max-width: 420px) {
+  .toggle-wrapper { width: 100%; justify-content: center; }
+}
